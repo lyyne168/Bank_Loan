@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { protect, authorize } from '../middleware/auth.js';
+import { ROLES } from '../constants.js';
+import { dashboard, listApplications, getApplication, verifyDocument, requestDocuments, saveAssessment, submitAssessment, listLoans, getLoan } from '../controllers/officerController.js';
+const router = Router(); router.use(protect, authorize(ROLES.LOAN_OFFICER));
+router.get('/dashboard', dashboard); router.get('/applications', listApplications); router.get('/applications/:id', getApplication);
+router.patch('/documents/:docId', verifyDocument); router.post('/applications/:id/request-documents', requestDocuments);
+router.put('/applications/:id/assessment', saveAssessment); router.post('/applications/:id/assessment/submit', submitAssessment);
+router.get('/loans', listLoans); router.get('/loans/:id', getLoan);
+export default router;

@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import { protect, authorize } from '../middleware/auth.js';
+import { ROLES } from '../constants.js';
+import * as apps from '../controllers/adminApplicationController.js';
+import * as loans from '../controllers/adminLoanController.js';
+import * as products from '../controllers/adminProductController.js';
+import * as reports from '../controllers/adminReportController.js';
+import * as system from '../controllers/adminSystemController.js';
+import * as users from '../controllers/adminUserController.js';
+const router = Router(); router.use(protect, authorize(ROLES.ADMIN));
+router.get('/applications', apps.listApplications); router.get('/applications/:id', apps.getApplication); router.post('/applications/:id/assign', apps.assignOfficer); router.post('/applications/:id/decision', apps.decide);
+router.get('/agreements', loans.listAgreements); router.get('/agreements/:id', loans.getAgreement); router.post('/agreements/:id/disburse', loans.disburse);
+router.get('/repayments', loans.listRepayments); router.post('/repayments/:id/pay', loans.recordPayment); router.post('/maintenance/mark-overdue', loans.runOverdue);
+router.get('/products', products.listProducts); router.get('/products/:id', products.getProduct); router.post('/products', products.createProduct); router.put('/products/:id', products.updateProduct); router.delete('/products/:id', products.deleteProduct);
+router.get('/reports/dashboard', reports.dashboard); router.get('/reports/summary', reports.summary); router.get('/reports/export', reports.exportReport);
+router.get('/audit-logs', system.listAuditLogs); router.get('/settings', system.getSettings); router.put('/settings/:key', system.updateSetting); router.get('/notifications', system.listNotifications); router.post('/notifications', system.broadcast); router.delete('/notifications/:id', system.deleteNotification);
+router.get('/users', users.listUsers); router.get('/users/:id', users.getUser); router.post('/users', users.createUser); router.put('/users/:id', users.updateUser); router.patch('/users/:id/status', users.setStatus); router.post('/users/:id/reset-password', users.resetPassword); router.delete('/users/:id', users.deleteUser); router.get('/officers', users.listOfficers);
+export default router;
