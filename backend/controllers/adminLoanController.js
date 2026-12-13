@@ -1,6 +1,7 @@
 import LoanAgreement from '../models/LoanAgreement.js';
 import LoanRepayment from '../models/LoanRepayment.js';
 import LoanApplication from '../models/LoanApplication.js';
+import User from '../models/User.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';
 import { getPagination, pageMeta, escapeRegex } from '../utils/pagination.js';
@@ -59,6 +60,17 @@ export const listRepayments = asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.status) filter.status = req.query.status;
   if (req.query.agreement) filter.agreement = req.query.agreement;
+  if (req.query.search) {
+    const rx = { $regex: escapeRegex(req.query.search), $options: 'i' };
+    const [agreements, customers] = await Promise.all([
+      LoanAgreement.find({ loanNumber: rx }).select('_id'),
+      User.find({ $or: [{ name: rx }, { phone: rx }] }).select('_id'),
+    ]);
+    filter.$or = [
+      { agreement: { $in: agreements.map((a) => a._id) } },
+      { customer: { $in: customers.map((u) => u._id) } },
+    ];
+  }
   const range = parseRange(req.query.from, req.query.to);
   if (range) filter.dueDate = range;
   const [data, total] = await Promise.all([

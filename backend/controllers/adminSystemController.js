@@ -55,6 +55,11 @@ export const listNotifications = asyncHandler(async (req, res) => {
   if (req.query.user) filter.user = req.query.user;
   if (req.query.isRead === 'true') filter.isRead = true;
   if (req.query.isRead === 'false') filter.isRead = false;
+  if (req.query.search) {
+    const rx = { $regex: escapeRegex(req.query.search), $options: 'i' };
+    const matchingUsers = await User.find({ $or: [{ name: rx }, { email: rx }, { phone: rx }] }).select('_id');
+    filter.$or = [{ title: rx }, { message: rx }, { user: { $in: matchingUsers.map((u) => u._id) } }];
+  }
   const [data, total] = await Promise.all([
     Notification.find(filter).populate('user', 'name email role').sort(sort).skip(skip).limit(limit),
     Notification.countDocuments(filter),

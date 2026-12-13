@@ -1,10 +1,19 @@
-import 'dotenv/config';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import LoanOfficerProfile from '../models/LoanOfficerProfile.js';
 import LoanProduct from '../models/LoanProduct.js';
 import SystemSetting from '../models/SystemSetting.js';
 import { ROLES } from '../constants.js';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({
+  path: path.resolve(__dirname, '../../.env')
+});
 
 const need = (k) => {
   if (!process.env[k]) throw new Error(`Set ${k} in .env before seeding`);
